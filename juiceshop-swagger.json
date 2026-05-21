@@ -1,0 +1,251 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "OWASP Juice Shop API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/rest/user/login": {
+      "post": {
+        "summary": "User login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {"type": "string"},
+                  "password": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Users": {
+      "get": {
+        "summary": "List all users (admin only) — Privilege Escalation target",
+        "parameters": []
+      },
+      "post": {
+        "summary": "Register new user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "email": {"type": "string"},
+                  "password": {"type": "string"},
+                  "role": {"type": "string"},
+                  "isAdmin": {"type": "boolean"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Users/{id}": {
+      "get": {
+        "summary": "Get user by ID — IDOR target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      },
+      "put": {
+        "summary": "Update user — Mass Assignment / Privilege Escalation",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "role": {"type": "string"},
+                  "email": {"type": "string"},
+                  "password": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete user (admin only) — Privilege Escalation target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      }
+    },
+    "/api/Products": {
+      "get": {
+        "summary": "List all products",
+        "parameters": []
+      }
+    },
+    "/api/Products/{id}": {
+      "get": {
+        "summary": "Get product by ID — IDOR target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      },
+      "put": {
+        "summary": "Update product price/description (admin only) — Privilege Escalation + Price Manipulation",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "price": {"type": "number"},
+                  "name": {"type": "string"},
+                  "description": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rest/basket/{bid}": {
+      "get": {
+        "summary": "Get basket by ID — IDOR target (access other users baskets)",
+        "parameters": [{"name": "bid", "in": "path", "schema": {"type": "integer"}}]
+      }
+    },
+    "/rest/basket/{bid}/checkout": {
+      "post": {
+        "summary": "Checkout basket — Workflow Bypass target",
+        "parameters": [{"name": "bid", "in": "path", "schema": {"type": "integer"}}]
+      }
+    },
+    "/rest/basket/{bid}/coupon/{coupon}": {
+      "put": {
+        "summary": "Apply coupon to basket — Coupon Abuse target",
+        "parameters": [
+          {"name": "bid", "in": "path", "schema": {"type": "integer"}},
+          {"name": "coupon", "in": "path", "schema": {"type": "string"}}
+        ]
+      }
+    },
+    "/api/BasketItems": {
+      "post": {
+        "summary": "Add item to basket",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "ProductId": {"type": "integer"},
+                  "BasketId": {"type": "integer"},
+                  "quantity": {"type": "integer"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/BasketItems/{id}": {
+      "put": {
+        "summary": "Update basket item quantity — Price Manipulation / Negative Quantity",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "quantity": {"type": "integer"},
+                  "BasketId": {"type": "integer"}
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete basket item — IDOR target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      }
+    },
+    "/api/Feedbacks": {
+      "get": {
+        "summary": "List all feedbacks (admin only) — Privilege Escalation target",
+        "parameters": []
+      },
+      "post": {
+        "summary": "Submit feedback",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "UserId": {"type": "integer"},
+                  "comment": {"type": "string"},
+                  "rating": {"type": "integer"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Feedbacks/{id}": {
+      "put": {
+        "summary": "Update feedback — IDOR target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      },
+      "delete": {
+        "summary": "Delete feedback (admin only) — Privilege Escalation target",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}]
+      }
+    },
+    "/api/Complaints": {
+      "get": {
+        "summary": "List complaints (admin only) — Privilege Escalation target",
+        "parameters": []
+      },
+      "post": {
+        "summary": "Submit complaint",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "UserId": {"type": "integer"},
+                  "message": {"type": "string"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rest/user/whoami": {
+      "get": {
+        "summary": "Get current user info"
+      }
+    },
+    "/rest/user/change-password": {
+      "get": {
+        "summary": "Change password — Workflow Bypass (no current password required)",
+        "parameters": [
+          {"name": "current", "in": "query", "schema": {"type": "string"}},
+          {"name": "new", "in": "query", "schema": {"type": "string"}},
+          {"name": "repeat", "in": "query", "schema": {"type": "string"}}
+        ]
+      }
+    },
+    "/api/Quantitys/{id}": {
+      "put": {
+        "summary": "Update product quantity (admin only) — Privilege Escalation",
+        "parameters": [{"name": "id", "in": "path", "schema": {"type": "integer"}}],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "quantity": {"type": "integer"}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
